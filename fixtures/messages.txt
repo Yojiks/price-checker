@@ -1,0 +1,13 @@
+# Format: channel | message text. This fixture lets render-demo run without Telegram credentials.
+@store_a | iPhone 17 Pro 256gb — 116 900 ₽
+@store_a | 17 Pro 512gb 130 000 руб
+@store_a | Pro Max 256 — 126 900 ₽
+@store_a | Pro Max 512 — 143 000 ₽
+@store_b | айфон про 1 тб — 155 900 ₽
+@store_b | айфон про макс 1 тб — 168 000 ₽
+@store_b | iPhone Air — 98 800 ₽
+@store_c | MacBook Neo 137 000 ₽
+@store_c | AirPods Pro 3 — 23 900 ₽
+@store_c | Whoop 5.0 Peak — 33 500 ₽
+@store_c | Sony PS5 — 52 000 ₽
+@store_c | Apple Watch S11 — 43 800 ₽

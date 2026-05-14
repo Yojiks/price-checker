@@ -1,0 +1,97 @@
+telegram:
+  channels:
+    - "@competitor_one"
+    - "@competitor_two"
+    - "@competitor_three"
+  owner_chat_id: 123456789
+  session_path: "sessions/telegram.session"
+  connection_mode: "tcp_abridged"
+  connection_retries: 5
+  request_retries: 3
+  timeout_seconds: 30
+  lookback_days: 1
+
+products:
+  - canonical: "iPhone Pro 256 ГБ"
+    fallback_price: 118500
+    aliases: ["iphone pro 256 гб", "iphone 17 pro 256", "17 pro 256gb", "pro 256", "айфон про 256"]
+  - canonical: "iPhone Pro 512 ГБ"
+    fallback_price: 132500
+    aliases: ["iphone pro 512 гб", "iphone 17 pro 512", "17 pro 512gb", "pro 512", "айфон про 512"]
+  - canonical: "iPhone Pro 1 ТБ"
+    fallback_price: 158500
+    aliases: ["iphone pro 1 тб", "iphone 17 pro 1tb", "17 pro 1tb", "pro 1tb", "pro 1 тб", "айфон про 1 тб"]
+  - canonical: "iPhone Pro Max 256 ГБ"
+    fallback_price: 128500
+    aliases: ["iphone pro max 256 гб", "iphone 17 pro max 256", "17 pro max 256gb", "pro max 256", "айфон про макс 256"]
+  - canonical: "iPhone Pro Max 512 ГБ"
+    fallback_price: 145500
+    aliases: ["iphone pro max 512 гб", "iphone 17 pro max 512", "17 pro max 512gb", "pro max 512", "айфон про макс 512"]
+  - canonical: "iPhone Pro Max 1 ТБ"
+    fallback_price: 169500
+    aliases: ["iphone pro max 1 тб", "iphone 17 pro max 1tb", "17 pro max 1tb", "pro max 1tb", "pro max 1 тб", "айфон про макс 1 тб"]
+  - canonical: "iPhone Air"
+    fallback_price: 99500
+    aliases: ["iphone air", "iphone 17 air", "17 air", "айфон air", "айфон аир", "air"]
+  - canonical: "MacBook Neo"
+    fallback_price: 139500
+    aliases: ["macbook neo", "mac neo", "макбук neo", "макбук нео"]
+  - canonical: "AirPods Pro 3"
+    fallback_price: 24500
+    aliases: ["airpods pro 3", "airpods 3 pro", "airpods pro3", "аирподс про 3"]
+  - canonical: "Whoop 5.0 Peak"
+    fallback_price: 34500
+    aliases: ["whoop 5.0 peak", "whoop peak", "whoop 5 peak", "вуп 5 peak"]
+  - canonical: "PS5"
+    fallback_price: 54500
+    aliases: ["ps5", "playstation 5", "sony ps5", "пс5", "плейстейшен 5"]
+    exclude_aliases: ["геймпад", "джойстик", "dualsense", "dual sense", "controller", "контроллер", "gamepad"]
+  - canonical: "Apple Watch S11"
+    fallback_price: 44500
+    aliases: ["apple watch s11", "watch s11", "aw s11", "эпл вотч s11"]
+
+pricing:
+  discount_rub: 500
+  large_change_threshold_rub: 3000
+
+paths:
+  backgrounds_dir: "backgrounds"
+  output_dir: "output"
+  sqlite_path: "data/prices.sqlite"
+  demo_messages_path: "fixtures/messages.txt"
+
+story:
+  blur: 7
+  dim: 0.48
+  overlay_opacity: 205
+  font_size: 54
+  title_font_size: 78
+  padding: 86
+  font_path: null
+
+schedule:
+  time: "10:00"
+  timezone: "Europe/Moscow"
+
+price_template: |
+  Любая техника в наличии по выгодной цене🔥
+
+  📱 iPhone
+  * Pro 256 ГБ — 118 500 ₽
+  * Pro 512 ГБ — 132 500 ₽
+  * Pro 1 ТБ — 158 500 ₽
+  * Pro Max 256 ГБ — 128 500 ₽
+  * Pro Max 512 ГБ — 145 500 ₽
+  * Pro Max 1 ТБ — 169 500 ₽
+  * Air — 99 500 ₽
+  * 〽️ Цена за eSIM
+
+  💻 MacBook Neo — 139 500 ₽
+  🎧 AirPods Pro 3 — 24 500 ₽
+  💪 Whoop 5.0 Peak — 34 500 ₽
+  🎮 PS5 — 54 500 ₽
+  ⌚ Apple Watch S11 — 44 500 ₽
+
+  ⚡️ Весь товар — оригинал, но количество — ограничено!
+  🚚 Доставка по Москве за 2 часа
+  Для заказа в ЛС: @svyat_001
