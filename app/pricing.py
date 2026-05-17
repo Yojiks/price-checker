@@ -8,17 +8,27 @@ from app.parsing import ParsedOffer
 
 
 @dataclass(frozen=True)
+class PriceSource:
+    channel: str
+    price: int
+    url: str | None = None
+
+    def to_json(self) -> dict[str, object]:
+        return {"channel": self.channel, "price": self.price, "url": self.url}
+
+
+@dataclass(frozen=True)
 class ProductDecision:
     product: str
     old_price: int | None
     competitor_min_price: int | None
     final_price: int | None
     found: bool
-    sources: tuple[str, ...]
+    sources: tuple[PriceSource, ...]
     large_change: bool
 
     def sources_json(self) -> str:
-        return json.dumps(list(self.sources), ensure_ascii=False)
+        return json.dumps([source.to_json() for source in self.sources], ensure_ascii=False)
 
 
 def calculate_prices(
@@ -40,7 +50,7 @@ def calculate_prices(
             min_price = min(offer.price for offer in product_offers)
             final_price = max(0, min_price - discount_rub)
             sources = tuple(
-                f"{offer.channel}: {format_price(offer.price)}"
+                PriceSource(channel=offer.channel, price=offer.price, url=offer.source_url)
                 for offer in sorted(product_offers, key=lambda item: item.price)
             )
             large_change = old_price is not None and abs(final_price - old_price) > large_change_threshold_rub

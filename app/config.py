@@ -49,6 +49,15 @@ class StoryConfig:
     title_font_size: int
     padding: int
     font_path: Path | None
+    price_color: tuple[int, int, int, int]
+    auto_post_enabled: bool
+    auto_post_period_hours: int
+    auto_post_privacy: str
+    auto_post_caption: str
+    auto_post_noforwards: bool
+    auto_post_count: int
+    auto_post_order: str
+    auto_post_delay_seconds: int
 
 
 @dataclass(frozen=True)
@@ -120,6 +129,15 @@ def load_config(path: Path) -> AppConfig:
             title_font_size=int(story.get("title_font_size", 56)),
             padding=int(story.get("padding", 86)),
             font_path=_optional_path(base_dir, story.get("font_path")),
+            price_color=_parse_color(story.get("price_color", "#f4d28a")),
+            auto_post_enabled=_parse_bool(story.get("auto_post_enabled", False)),
+            auto_post_period_hours=_parse_story_period_hours(story.get("auto_post_period_hours", 24)),
+            auto_post_privacy=_parse_story_privacy(story.get("auto_post_privacy", "contacts")),
+            auto_post_caption=str(story.get("auto_post_caption", "")),
+            auto_post_noforwards=_parse_bool(story.get("auto_post_noforwards", True)),
+            auto_post_count=_parse_story_post_count(story.get("auto_post_count", 1)),
+            auto_post_order=_parse_story_post_order(story.get("auto_post_order", "ordered")),
+            auto_post_delay_seconds=_parse_non_negative_int(story.get("auto_post_delay_seconds", 20)),
         ),
         schedule=ScheduleConfig(
             time=str(schedule.get("time", "10:00")),
@@ -166,7 +184,124 @@ def _optional_int(value: object) -> int | None:
     return int(value)
 
 
+def _parse_bool(value: object) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        return value != 0
+    normalized = str(value).strip().casefold()
+    if normalized in {"1", "true", "yes", "y", "on", "да", "вкл", "включено"}:
+        return True
+    if normalized in {"0", "false", "no", "n", "off", "нет", "выкл", "выключено", ""}:
+        return False
+    raise ValueError(f"Expected boolean value, got: {value}")
+
+
+def _parse_story_period_hours(value: object) -> int:
+    hours = int(value)
+    if hours not in {6, 12, 24, 48}:
+        raise ValueError("story.auto_post_period_hours must be one of: 6, 12, 24, 48")
+    return hours
+
+
+def _parse_story_post_count(value: object) -> int:
+    count = int(value)
+    if count < 1 or count > 3:
+        raise ValueError("story.auto_post_count must be between 1 and 3")
+    return count
+
+
+def _parse_story_post_order(value: object) -> str:
+    normalized = str(value).strip().casefold().replace("-", "_").replace(" ", "_")
+    aliases = {
+        "1": "1",
+        "story_1": "1",
+        "story1": "1",
+        "первая": "1",
+        "первую": "1",
+        "2": "2",
+        "story_2": "2",
+        "story2": "2",
+        "вторая": "2",
+        "вторую": "2",
+        "3": "3",
+        "story_3": "3",
+        "story3": "3",
+        "третья": "3",
+        "третью": "3",
+        "ordered": "ordered",
+        "order": "ordered",
+        "in_order": "ordered",
+        "sequence": "ordered",
+        "sequential": "ordered",
+        "по_порядку": "ordered",
+        "последовательно": "ordered",
+        "random": "random",
+        "rand": "random",
+        "shuffle": "random",
+        "рандомно": "random",
+        "случайно": "random",
+    }
+    if normalized not in aliases:
+        raise ValueError("story.auto_post_order must be one of: 1, 2, 3, ordered, random")
+    return aliases[normalized]
+
+
+def _parse_non_negative_int(value: object) -> int:
+    parsed = int(value)
+    if parsed < 0:
+        raise ValueError("Expected a non-negative integer")
+    return parsed
+
+
+def _parse_story_privacy(value: object) -> str:
+    normalized = str(value).strip().casefold().replace("-", "_")
+    aliases = {
+        "all": "all",
+        "public": "all",
+        "everyone": "all",
+        "все": "all",
+        "contacts": "contacts",
+        "my_contacts": "contacts",
+        "контакты": "contacts",
+        "close_friends": "close_friends",
+        "closefriends": "close_friends",
+        "friends": "close_friends",
+        "близкие": "close_friends",
+        "nobody": "nobody",
+        "none": "nobody",
+        "private": "nobody",
+        "только_я": "nobody",
+    }
+    if normalized not in aliases:
+        raise ValueError("story.auto_post_privacy must be one of: all, contacts, close_friends, nobody")
+    return aliases[normalized]
+
+
 def _casefold_tuple(values: object) -> tuple[str, ...]:
     if not values:
         return ()
     return tuple(str(value).casefold() for value in values)
+
+
+def _parse_color(value: object) -> tuple[int, int, int, int]:
+    if isinstance(value, str):
+        color = value.strip()
+        if color.startswith("#"):
+            color = color[1:]
+        if len(color) not in {6, 8}:
+            raise ValueError("Color must be #RRGGBB or #RRGGBBAA")
+        channels = tuple(int(color[index:index + 2], 16) for index in range(0, len(color), 2))
+        if len(channels) == 3:
+            return channels + (255,)
+        return channels
+
+    if isinstance(value, (list, tuple)) and len(value) in {3, 4}:
+        channels = tuple(int(channel) for channel in value)
+        if any(channel < 0 or channel > 255 for channel in channels):
+            raise ValueError("Color channel values must be between 0 and 255")
+        if len(channels) == 3:
+            return channels + (255,)
+        return channels
+
+    raise ValueError("Color must be #RRGGBB, #RRGGBBAA, [r, g, b], or [r, g, b, a]")

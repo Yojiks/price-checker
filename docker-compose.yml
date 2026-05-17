@@ -5,9 +5,22 @@ services:
       - path: .env
         required: false
     volumes:
-      - ./config.yaml:/app/config.yaml:ro
+      - ./config.yaml:/app/config.yaml
       - ./backgrounds:/app/backgrounds:ro
       - ./output:/app/output
       - ./data:/app/data
       - ./sessions:/app/sessions
     command: ["python", "-m", "app", "scheduler", "--config", "config.yaml"]
+
+  telegram-admin-bot:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./config.yaml:/app/config.yaml
+      - ./backgrounds:/app/backgrounds:ro
+      - ./output:/app/output
+      - ./data:/app/data
+      - ./sessions:/app/sessions
+    command: ["python", "-m", "app", "bot", "--config", "config.yaml"]

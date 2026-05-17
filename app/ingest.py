@@ -18,6 +18,7 @@ class ChannelMessage:
     channel: str
     text: str
     date: datetime | None = None
+    url: str | None = None
 
 
 @dataclass(frozen=True)
@@ -80,7 +81,14 @@ async def collect_telegram_messages(config: TelegramConfig, tz_name: str) -> Ing
                             break
                         text = message.message or ""
                         if text.strip():
-                            messages.append(ChannelMessage(channel=str(channel), text=text, date=local_date))
+                            messages.append(
+                                ChannelMessage(
+                                    channel=str(channel),
+                                    text=text,
+                                    date=local_date,
+                                    url=_build_message_url(str(channel), message),
+                                )
+                            )
                 except Exception as exc:  # pragma: no cover - network dependent
                     logger.exception("Failed to read channel %s", channel)
                     warnings.append(f"Channel unavailable or unreadable: {channel}: {exc}")
@@ -118,6 +126,30 @@ def _resolve_connection_class(mode: str):
         "Unsupported telegram.connection_mode. "
         "Use one of: tcp_abridged, tcp_intermediate, tcp_full"
     )
+
+
+def _build_message_url(channel: str, message: object) -> str | None:
+    message_id = getattr(message, "id", None)
+    if message_id is None:
+        return None
+
+    username = getattr(getattr(message, "chat", None), "username", None)
+    if username:
+        return f"https://t.me/{username}/{message_id}"
+
+    normalized = channel.strip()
+    if normalized.startswith("@"):
+        return f"https://t.me/{normalized[1:]}/{message_id}"
+
+    for prefix in ("https://t.me/", "http://t.me/", "t.me/"):
+        if normalized.startswith(prefix):
+            path = normalized.removeprefix(prefix).strip("/")
+            if not path or path.startswith(("+", "joinchat/")):
+                return None
+            username = path.split("/", 1)[0]
+            return f"https://t.me/{username}/{message_id}"
+
+    return None
 
 
 def read_fixture_messages(path: Path) -> list[ChannelMessage]:

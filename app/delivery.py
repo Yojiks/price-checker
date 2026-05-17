@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import mimetypes
 import os
+import re
 import uuid
 from pathlib import Path
 from urllib import request
@@ -24,7 +25,14 @@ class TelegramBotDelivery:
 
     def send_text(self, text: str) -> None:
         self._ensure_configured()
-        payload = urlencode({"chat_id": self.chat_id, "text": text, "parse_mode": "HTML"}).encode("utf-8")
+        payload = urlencode(
+            {
+                "chat_id": self.chat_id,
+                "text": text,
+                "parse_mode": "HTML",
+                "disable_web_page_preview": "true",
+            }
+        ).encode("utf-8")
         self._request("sendMessage", payload, "application/x-www-form-urlencoded")
 
     def send_file(self, path: Path, caption: str | None = None) -> None:
@@ -83,7 +91,7 @@ def send_run_outputs(
 
     try:
         delivery.send_text(f"<b>Обновленный прайс</b>\n\n{_html_escape(price_text)}")
-        delivery.send_text(f"<b>Отчет по ценам</b>\n\n{_html_escape(report_text)}")
+        delivery.send_text(_html_escape_with_markdown_links(report_text))
         for index, story_path in enumerate(story_paths, start=1):
             delivery.send_file(story_path, caption=f"Story {index}/3")
     except Exception as exc:  # pragma: no cover - network dependent
@@ -97,3 +105,21 @@ def _html_escape(text: str) -> str:
         .replace("<", "&lt;")
         .replace(">", "&gt;")
     )
+
+
+def _html_attr_escape(text: str) -> str:
+    return _html_escape(text).replace('"', "&quot;")
+
+
+def _html_escape_with_markdown_links(text: str) -> str:
+    pattern = re.compile(r"\[([^\]]+)]\((https://[^\s)]+)\)")
+    chunks: list[str] = []
+    cursor = 0
+    for match in pattern.finditer(text):
+        chunks.append(_html_escape(text[cursor:match.start()]))
+        label = _html_escape(match.group(1))
+        url = _html_attr_escape(match.group(2))
+        chunks.append(f'<a href="{url}">{label}</a>')
+        cursor = match.end()
+    chunks.append(_html_escape(text[cursor:]))
+    return "".join(chunks)

@@ -20,12 +20,16 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--config", default="config.yaml", help="Path to config YAML/JSON")
     run_parser.add_argument("--fixture-messages", help="Read messages from a local fixture instead of Telegram")
     run_parser.add_argument("--skip-send", action="store_true", help="Do not send results to Telegram")
+    run_parser.add_argument("--skip-story-post", action="store_true", help="Do not publish generated stories")
 
     demo_parser = subparsers.add_parser("render-demo", help="Render outputs from fixture/local data")
     demo_parser.add_argument("--config", default="config.yaml", help="Path to config YAML/JSON")
 
     scheduler_parser = subparsers.add_parser("scheduler", help="Run daily schedule from config")
     scheduler_parser.add_argument("--config", default="config.yaml", help="Path to config YAML/JSON")
+
+    bot_parser = subparsers.add_parser("bot", help="Run admin Telegram bot for config editing")
+    bot_parser.add_argument("--config", default="config.yaml", help="Path to config YAML/JSON")
 
     return parser
 
@@ -44,6 +48,7 @@ def main() -> None:
                     config,
                     fixture_messages_path=Path(args.fixture_messages) if args.fixture_messages else None,
                     send_results=not args.skip_send,
+                    publish_stories=False if args.skip_story_post else None,
                 )
             )
             return
@@ -53,7 +58,13 @@ def main() -> None:
             return
 
         if args.command == "scheduler":
-            run_scheduler(config)
+            run_scheduler(config, Path(args.config))
+            return
+
+        if args.command == "bot":
+            from app.admin_bot import run_admin_bot
+
+            run_admin_bot(Path(args.config))
             return
     except Exception:
         logging.exception("Command failed: %s", args.command)

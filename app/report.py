@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.pricing import ProductDecision, format_price
+from app.pricing import PriceSource, ProductDecision, format_price
 
 
 def build_report(
@@ -13,8 +13,8 @@ def build_report(
     missing = [decision for decision in decisions if not decision.found]
     large_changes = [decision for decision in found if decision.large_change]
 
-    lines = ["# Отчет по обновлению прайса", ""]
-    lines.append("## Коротко")
+    lines = ["💰 Отчет по ценам", ""]
+    lines.append("📌 Коротко")
     lines.append(f"- Проверено сообщений: {source_messages_count}")
     lines.append(f"- Найдено цен по нужным товарам: {parsed_offers_count}")
     lines.append(f"- Обновлено позиций: {len(found)} из {len(decisions)}")
@@ -24,43 +24,30 @@ def build_report(
     lines.append("")
 
     if found:
-        lines.append("## Обновленные позиции")
+        lines.append("✅ Обновленные позиции")
         for decision in found:
             delta_text = _format_delta(decision.old_price, decision.final_price)
-            attention = " ⚠️" if decision.large_change else ""
+            attention_prefix = "⚠️ " if decision.large_change else ""
             lines.append(
                 "- "
-                f"{decision.product}: {format_price(decision.final_price)} "
-                f"(конкурент: {format_price(decision.competitor_min_price)}, {delta_text}){attention}"
+                f"{attention_prefix}{decision.product}: {format_price(decision.final_price)} "
+                f"({delta_text})"
             )
             if decision.sources:
-                lines.append(f"  источник: {decision.sources[0]}")
-        lines.append("")
-
-    if large_changes:
-        lines.append("## Проверь руками")
-        for decision in large_changes:
-            lines.append(
-                "- "
-                f"{decision.product}: изменение {format_price(decision.old_price)} -> "
-                f"{format_price(decision.final_price)}"
-            )
+                lines.append(f"  Источник: {_format_source(decision.sources[0])}")
         lines.append("")
 
     if missing:
-        lines.append("## Не нашел цену")
+        lines.append("🔎 Не нашел цену")
         lines.append("Старые цены сохранены для:")
         lines.append(", ".join(decision.product for decision in missing))
         lines.append("")
 
     if warnings:
-        lines.append("## Уведомления")
+        lines.append("⚠️ Уведомления")
         lines.extend(f"- {_translate_warning(warning)}" for warning in warnings)
         lines.append("")
 
-    lines.append("## Технически")
-    lines.append(f"- Messages collected: {source_messages_count}")
-    lines.append(f"- Parsed offers: {parsed_offers_count}")
     return "\n".join(lines).strip() + "\n"
 
 
@@ -72,6 +59,15 @@ def _format_delta(old_price: int | None, new_price: int | None) -> str:
         return "без изменения"
     sign = "+" if delta > 0 else "-"
     return f"{sign}{format_price(abs(delta))}"
+
+
+def _format_source(source: PriceSource | str) -> str:
+    if isinstance(source, str):
+        return source
+    label = source.channel
+    if source.url:
+        label = f"[{label}]({source.url})"
+    return f"{label} — {format_price(source.price)}"
 
 
 def _translate_warning(warning: str) -> str:

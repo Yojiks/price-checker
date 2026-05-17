@@ -157,12 +157,25 @@ def _draw_full_price_template(image, draw, text: str, box: tuple[int, int, int, 
         is_price_line = "—" in line and "₽" in line
         is_section_line = line.strip().startswith(("📱", "💻", "🎧", "💪", "🎮", "⌚"))
         font = bold_font if is_section_line else regular_font
-        fill = (246, 230, 194, 250) if is_price_line else (255, 255, 255, 240)
+        fill = (255, 255, 255, 240)
         if line.strip().startswith(("⚡", "🚚", "Для заказа")):
             fill = (230, 236, 242, 225)
 
         line_font = _fit_line_font(draw, line, font, config.font_path, ImageFont, emoji_font, max_width, min_size=30)
-        _draw_text_with_emoji(image, draw, (box[0], y), line, line_font, fill, emoji_font, Image)
+        if is_price_line:
+            _draw_price_line_with_accent(
+                image,
+                draw,
+                (box[0], y),
+                line,
+                line_font,
+                fill,
+                config.price_color,
+                emoji_font,
+                Image,
+            )
+        else:
+            _draw_text_with_emoji(image, draw, (box[0], y), line, line_font, fill, emoji_font, Image)
         y += line_height
 
 
@@ -210,6 +223,29 @@ def _fit_line_font(draw, text: str, font, font_path: Path | None, ImageFont, emo
         if _line_width(draw, text, candidate_font, emoji_font) <= max_width:
             return candidate_font
     return _load_font(font_path, min_size, ImageFont, bold=bold)
+
+
+def _draw_price_line_with_accent(
+    image,
+    draw,
+    position: tuple[int, int],
+    text: str,
+    font,
+    label_fill,
+    price_fill,
+    emoji_font,
+    Image,
+) -> None:
+    prefix, price = _split_price_line(text)
+    x, y = position
+    _draw_text_with_emoji(image, draw, (x, y), prefix, font, label_fill, emoji_font, Image)
+    x += _line_width(draw, prefix, font, emoji_font)
+    _draw_text_with_emoji(image, draw, (x, y), price, font, price_fill, emoji_font, Image)
+
+
+def _split_price_line(text: str) -> tuple[str, str]:
+    label, price = text.rsplit("—", 1)
+    return f"{label}— ", price.strip()
 
 
 def _line_width(draw, text: str, font, emoji_font) -> int:

@@ -21,6 +21,7 @@ class ParsedOffer:
     price: int
     channel: str
     raw_text: str
+    source_url: str | None = None
 
 
 def extract_prices(text: str, min_price: int = 5000, max_price: int = 2_000_000) -> list[int]:
@@ -81,7 +82,15 @@ def _parse_message(message: ChannelMessage, matcher: ProductMatcher) -> list[Par
             continue
         price = prices[0]
         for product in products:
-            offers.append(ParsedOffer(product=product, price=price, channel=message.channel, raw_text=line))
+            offers.append(
+                ParsedOffer(
+                    product=product,
+                    price=price,
+                    channel=message.channel,
+                    raw_text=line,
+                    source_url=message.url,
+                )
+            )
 
     if offers:
         return offers
@@ -95,6 +104,7 @@ def _parse_message(message: ChannelMessage, matcher: ProductMatcher) -> list[Par
                 price=prices[0],
                 channel=message.channel,
                 raw_text=message.text.strip(),
+                source_url=message.url,
             )
         ]
     return []

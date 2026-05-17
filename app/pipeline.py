@@ -14,6 +14,7 @@ from app.pricing import ProductDecision, calculate_prices
 from app.report import build_report
 from app.storage import PriceStorage
 from app.story import render_stories
+from app.story_publish import publish_story_files
 from app.template import extract_template_prices, update_price_template
 
 
@@ -24,6 +25,7 @@ async def run_pipeline(
     config: AppConfig,
     fixture_messages_path: Path | None = None,
     send_results: bool = True,
+    publish_stories: bool | None = None,
 ) -> None:
     matcher = ProductMatcher(config.products)
     warnings: list[str] = []
@@ -36,6 +38,14 @@ async def run_pipeline(
         warnings.extend(ingest_result.warnings)
 
     result = _produce_outputs(config, messages, matcher, warnings)
+    should_publish_stories = config.story.auto_post_enabled if publish_stories is None else publish_stories
+    if should_publish_stories:
+        story_warnings = await publish_story_files(config.telegram, config.story, result.story_paths)
+        if story_warnings:
+            for warning in story_warnings:
+                logger.warning(warning)
+            result.report_text = _append_report_section(result.report_text, "⚠️ Автопостинг сторис", story_warnings)
+            result.report_path.write_text(result.report_text, encoding="utf-8")
 
     if send_results:
         delivery = TelegramBotDelivery.from_env(config.telegram.owner_chat_id)
@@ -43,10 +53,8 @@ async def run_pipeline(
         if delivery_warnings:
             for warning in delivery_warnings:
                 logger.warning(warning)
-            report_with_delivery = result.report_text + "\n\n## Delivery warnings\n" + "\n".join(
-                f"- {warning}" for warning in delivery_warnings
-            )
-            result.report_path.write_text(report_with_delivery, encoding="utf-8")
+            result.report_text = _append_report_section(result.report_text, "⚠️ Ошибка отправки", delivery_warnings)
+            result.report_path.write_text(result.report_text, encoding="utf-8")
 
 
 def run_render_demo(config: AppConfig) -> None:
@@ -150,3 +158,7 @@ def _compact_message(text: str, max_chars: int = 1200) -> str:
     if len(compact) <= max_chars:
         return compact
     return compact[:max_chars].rstrip() + "\n... [trimmed]"
+
+
+def _append_report_section(report_text: str, title: str, lines: list[str]) -> str:
+    return report_text.rstrip() + f"\n\n{title}\n" + "\n".join(f"- {line}" for line in lines) + "\n"
