@@ -3,7 +3,8 @@ telegram:
     - "@competitor_one"
     - "@competitor_two"
     - "@competitor_three"
-  owner_chat_id: 793734889
+
+  owner_chat_id: 123456789
   session_path: sessions/telegram.session
   connection_mode: tcp_abridged
   connection_retries: 5
@@ -137,4 +138,4 @@ price_template: "Любая техника в наличии по выгодно
   \ Pro Max 512 ГБ — 145 500 ₽\n\U0001F525 Pro Max 1 ТБ — 169 500 ₽\n\U0001F525 Air — 99 500 ₽\n\n\U0001F4BB MacBook Neo —\
   \ 139 500 ₽\n\U0001F3A7 AirPods Pro 3 — 24 500 ₽\n\U0001F4AA Whoop 5.0 Peak — 34 500 ₽\n\U0001F3AE PS5 — 54 500 ₽\n⌚ Apple\
   \ Watch S11 — 44 500 ₽\n\n⚡️ Весь товар — оригинал, \nно количество — ограничено!\n\U0001F69A Доставка по Москве за 2 часа\n\
-  Для заказа в ЛС: @svyat_001\n"
+  Для заказа в ЛС: {TG-USERNAME}\n"
